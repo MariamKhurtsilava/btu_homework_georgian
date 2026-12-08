@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="ka">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>რა ასაკის ხარ შენი ლექსიკით?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Georgian:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0b0f19;--card:#111827;--line:#ffffff1a;--text:#f3f4f6;--muted:#9ca3af;--accent:#8b5cf6;--accent2:#6366f1;--glow:#c084fc}
+*{box-sizing:border-box}
+body{margin:0;min-height:100dvh;display:flex;flex-direction:column;font-family:'Noto Sans Georgian',system-ui,sans-serif;background:radial-gradient(circle at 10% 0,#7c3aed33,transparent 40%),radial-gradient(circle at 90% 100%,#4f46e533,transparent 45%),var(--bg);color:var(--text)}
+header,footer{padding:14px 16px;text-align:center;color:var(--muted);font-size:13px}
+header{border-bottom:1px solid var(--line);font-weight:700;color:var(--text);font-size:16px}
+main{flex:1;display:grid;place-items:center;padding:16px}
+.card{width:100%;max-width:640px;background:#111827d9;border:1px solid var(--line);border-radius:24px;padding:clamp(18px,5vw,40px);box-shadow:0 0 40px -5px #7c3aed40}
+h1,h2{margin:0 0 12px;line-height:1.3}
+.center{text-align:center}
+.hidden{display:none!important}
+.btn{font:inherit;font-weight:700;color:#fff;border:0;border-radius:14px;padding:12px 22px;cursor:pointer;background:linear-gradient(90deg,#7c3aed,var(--accent2));transition:transform .15s,opacity .15s}
+.btn:active{transform:scale(.97)}
+.btn.ghost{background:#ffffff14;border:1px solid var(--line)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn:focus-visible,.opt:focus-visible{outline:3px solid var(--glow);outline-offset:2px}
+.bar{height:8px;background:#1f2937;border-radius:99px;overflow:hidden;margin:6px 0 20px}
+.bar>div{height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width .3s}
+.row{display:flex;justify-content:space-between;font-size:12px;color:var(--muted)}
+.opts{display:grid;gap:10px;margin:16px 0 22px}
+.opt{font:inherit;text-align:left;color:var(--text);background:#1f2937b3;border:1px solid var(--line);border-radius:16px;padding:14px 16px;cursor:pointer;transition:all .2s}
+.opt:hover{border-color:#a78bfa66;background:#7c3aed26}
+.opt[aria-checked="true"]{background:#7c3aed4d;border-color:var(--accent);box-shadow:0 0 18px #8b5cf666}
+.note{background:#10b9811a;border:1px solid #10b98155;border-radius:14px;padding:12px 14px;margin:-6px 0 20px;font-size:14px;line-height:1.6;color:#d1fae5}
+.nav{display:flex;justify-content:space-between;border-top:1px solid var(--line);padding-top:16px}
+.age{font-size:clamp(2.6rem,12vw,4.5rem);font-weight:800;color:var(--glow);text-shadow:0 0 18px #c084fccc,0 0 40px #8b5cf699;margin:10px 0}
+.badge{display:inline-block;padding:8px 16px;border-radius:14px;background:#7c3aed40;border:1px solid #a78bfa66;font-weight:700;font-size:14px}
+.meter{background:#111827;border:1px solid var(--line);border-radius:16px;padding:14px;margin:20px 0}
+.ref{text-align:left;background:#ffffff0d;border:1px solid var(--line);border-radius:16px;padding:14px 18px;margin-bottom:20px;font-size:14px}
+.ref ul{margin:8px 0 0;padding-left:18px;line-height:1.8}
+.actions{display:flex;gap:10px;flex-wrap:wrap}.actions .btn{flex:1}
+#toast{position:fixed;bottom:20px;left:50%;transform:translate(-50%,80px);background:#111827;border:1px solid #8b5cf680;padding:10px 18px;border-radius:12px;opacity:0;transition:.3s}
+#toast.show{transform:translate(-50%,0);opacity:1}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>ენობრივი დეტექტორი</header>
+<main>
+ <section id="start" class="card center">
+  <h1>რა ასაკის ხარ <span style="color:var(--glow)">შენი ლექსიკით?</span></h1>
+  <p style="color:var(--muted)">უპასუხე 7 კითხვას და გაიგე, რას ამბობს შენი სიტყვები შენს ენობრივ ასაკზე. ეს გასართობი ქვიზია და არა სამეცნიერო ტესტი.</p>
+  <button class="btn" id="startBtn">ქვიზის დაწყება →</button>
+ </section>
+
+ <section id="quiz" class="card hidden" aria-live="polite">
+  <div class="row"><span id="qnum"></span><span id="qpct"></span></div>
+  <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100"><div id="pbar"></div></div>
+  <h2 id="qtext" tabindex="-1" style="font-size:clamp(1.1rem,4vw,1.5rem)"></h2>
+  <div id="opts" class="opts" role="radiogroup" aria-labelledby="qtext"></div>
+  <div id="note" class="note hidden"></div>
+  <div class="nav">
+    <button class="btn ghost" id="prev">← უკან</button>
+    <button class="btn" id="next" disabled>შემდეგი →</button>
+  </div>
+ </section>
+
+ <section id="result" class="card center hidden">
+  <p style="color:var(--muted);margin:0">შენი ენობრივი ასაკია:</p>
+  <div id="rAge" class="age"></div>
+  <div id="rBadge" class="badge"></div>
+  <p id="rDesc" style="color:#d1d5db;line-height:1.7"></p>
+  <div class="meter">
+    <div class="row"><span>სასაუბრო</span><span>შუალედური</span><span>აკადემიური</span></div>
+    <div class="bar" style="margin:8px 0 0"><div id="rMeter"></div></div>
+  </div>
+  <div class="ref">
+    <strong>სასარგებლო ცნობარი</strong>
+    <ul>
+      <li><b>სქრინშოტი</b> → ეკრანის ანაბეჭდი</li>
+      <li><b>დალაიქება</b> → მოწონება</li>
+      <li><b>დაკონექტება</b> → დაკავშირება</li>
+    </ul>
+  </div>
+  <div class="actions">
+    <button class="btn ghost" id="share">გაზიარება სურათად</button>
+    <button class="btn ghost" id="copy">ტექსტის კოპირება</button>
+    <button class="btn" id="restart">ხელახლა დაწყება</button>
+  </div>
+ </section>
+</main>
+<footer>საშინაო დავალება — ციფრული კონტენტი</footer>
+<div id="toast" role="status"></div>
+
+<script>
+// points: 1 = სასაუბრო/ბარბარიზმი, 3 = ნორმატიული
+const DATA = [
+ {q:"ტელეფონის ეკრანის გამოსახულების შენახვას რას ეძახი?", o:[["სქრინშოტს (ან სქრინს)",1],["ეკრანის სურათს",2],["ეკრანის ანაბეჭდს",3]],n:"„სქრინშოტი“ ინგლისური screenshot-იდან მოდის. ქართული შესატყვისებია „ეკრანის ანაბეჭდი“ ან „ეკრანის სურათი“."},
+ {q:"პოსტის მოწონებას როგორ იტყვი?", o:[["დავალაიქებ",1],["მოვუწონებ",2],["მოწონებას გამოვხატავ",3]],n:"„ლაიქი“ ინგლისური like-იდან მოდის. ნორმატიული შესატყვისია „მოწონება“."},
+ {q:"24-საათიან მოკლე პოსტს რას უწოდებ?", o:[["სთორის",1],["სთორი-პოსტს",2],["დროებით ამბავს",3]],n:"„სთორი“ ინგლისური story-ა. ქართულად ხშირად „ამბავს“ ან „დროებით პოსტს“ ამბობენ."},
+ {q:"ვინმეს პროფესიაზე როგორ იკითხავ?", o:[["რას აკეთებს, რა საქმეა?",1],["რა სფეროშია?",2],["რას საქმიანობს?",3]],n:"„რას საქმიანობს?“ სალიტერატურო ფორმაა. სასაუბროში „რას აკეთებს?“ სრულიად ბუნებრივია და ცუდი არაფერია."},
+ {q:"ინტერნეტში დაკავშირებას რას ეძახი?", o:[["დაკონექტებას",1],["კავშირის დამყარებას",2],["დაკავშირებას",3]],n:"„დაკონექტება“ ინგლისური connect-იდან მოდის. ქართული შესატყვისია „დაკავშირება“."},
+ {q:"უცხოური ტერმინების ქართულ შესატყვისებზე რას ფიქრობ?", o:[["უცხოური უფრო მოსახერხებელია",1],["ხან უცხოურს ვიყენებ, ხან ქართულს",2],["ყოველთვის ქართულს ვარჩევ",3]],n:"უცხო სიტყვების შემოსვლა ყველა ენაში ბუნებრივია. მთავარია, ფორმალურ ტექსტში ქართული შესატყვისი იცოდე."},
+ {q:"სოციალურ ქსელში წერისას რომელ ანბანს იყენებ?", o:[["ლათინურს",1],["ხან ლათინურს, ხან ქართულს",2],["ყოველთვის ქართულს",3]],n:"ლათინური ასოებით წერა სწრაფია, მაგრამ ფორმალურ ტექსტებსა და საჯარო გვერდებზე მხედრული ანბანია მისაღები."}
+];
+// score range 7–21
+const RESULTS = [
+ {max:10,age:"18 წლის",badge:"⚡ ახალგაზრდული სტილი",pct:18,desc:"შენი ლექსიკა სავსეა ინტერნეტ-სლენგითა და სწრაფი კომუნიკაციის ფორმებით. ლიტერატურული ქართულისგან ოდნავ დაშორებული ხარ."},
+ {max:14,age:"26 წლის",badge:"🌐 თანამედროვე ბალანსი",pct:55,desc:"თანამედროვე ტერმინებსაც იყენებ, მაგრამ საჭიროების დროს გამართულ ქართულზე გადართვა არ გიჭირს."},
+ {max:18,age:"35 წლის",badge:"⚖️ გააზრებული სტილი",pct:78,desc:"ენობრივ კულტურას ყურადღებას აქცევ და ცდილობ ზედმეტი ბარბარიზმები აიცილო."},
+ {max:21,age:"45+ წლის",badge:"📚 ქართული ენის დამცველი",pct:98,desc:"პატივს სცემ ენის სიწმინდეს და უპირატესობას გამართულ, ნორმატიულ შესატყვისებს ანიჭებ."}
+];
+
+const $ = id => document.getElementById(id);
+let cur = 0, answers = [], order = [];
+
+const shuffle = a => { a = [...a]; for (let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]} return a; };
+const show = id => ["start","quiz","result"].forEach(s => $(s).classList.toggle("hidden", s !== id));
+
+function start(){
+  cur = 0;
+  answers = Array(DATA.length).fill(null);
+  // options are shuffled so the 1→3 scoring pattern isn't guessable
+  order = DATA.map(d => shuffle(d.o.map((_,i)=>i)));
+  $("rMeter").style.width = "0";
+  show("quiz"); render();
+}
+
+function render(){
+  const d = DATA[cur], pct = Math.round((cur+1)/DATA.length*100);
+  $("qnum").textContent = `კითხვა ${cur+1} / ${DATA.length}`;
+  $("qpct").textContent = pct + "%";
+  $("pbar").style.width = pct + "%";
+  document.querySelector(".bar").setAttribute("aria-valuenow", pct);
+  $("qtext").textContent = `${cur+1}. ${d.q}`;
+
+  const box = $("opts"); box.replaceChildren();
+  order[cur].forEach((origIdx, pos) => {
+    const b = document.createElement("button");
+    b.className = "opt"; b.type = "button";
+    b.setAttribute("role","radio");
+    b.setAttribute("aria-checked", answers[cur] === origIdx);
+    b.textContent = `${"ABC"[pos]}. ${d.o[origIdx][0]}`;
+    b.onclick = () => { answers[cur] = origIdx; render(); $("next").focus(); };
+    box.appendChild(b);
+  });
+
+  const note = $("note"), a = answers[cur];
+  note.classList.toggle("hidden", a === null);
+  if (a !== null) note.textContent = "💡 " + d.n;
+  $("prev").disabled = cur === 0;
+  $("next").disabled = answers[cur] === null;
+  $("next").textContent = cur === DATA.length-1 ? "შედეგის ნახვა" : "შემდეგი →";
+}
+
+function finish(){
+  const score = answers.reduce((s,a,i) => s + DATA[i].o[a][1], 0);
+  const r = RESULTS.find(x => score <= x.max);
+  $("rAge").textContent = r.age;
+  $("rBadge").textContent = r.badge;
+  $("rDesc").textContent = r.desc;
+  show("result");
+  requestAnimationFrame(() => setTimeout(() => $("rMeter").style.width = r.pct + "%", 100));
+}
+
+function toast(msg){
+  const t = $("toast"); t.textContent = msg; t.classList.add("show");
+  setTimeout(() => t.classList.remove("show"), 2500);
+}
+
+async function copyText(){
+  const text = `ჩემი ენობრივი ასაკია ${$("rAge").textContent}! გაიგე შენი ქართული ენის ქვიზში!`;
+  try { await navigator.clipboard.writeText(text); toast("შედეგი დაკოპირდა!"); }
+  catch { toast("კოპირება ვერ მოხერხდა"); }
+}
+
+async function makeCard(){
+  await document.fonts.load("800 100px 'Noto Sans Georgian'");
+  const c = document.createElement("canvas"); c.width = 1080; c.height = 1350;
+  const x = c.getContext("2d");
+  const g = x.createLinearGradient(0,0,1080,1350);
+  g.addColorStop(0,"#1e1b4b"); g.addColorStop(1,"#4c1d95");
+  x.fillStyle = g; x.fillRect(0,0,1080,1350);
+  x.textAlign = "center"; x.fillStyle = "#e9d5ff";
+  const F = "'Noto Sans Georgian', sans-serif";
+  x.font = `700 52px ${F}`; x.fillText("რა ასაკის ხარ შენი ლექსიკით?", 540, 260);
+  x.font = `500 44px ${F}`; x.fillStyle = "#c4b5fd"; x.fillText("ჩემი ენობრივი ასაკია:", 540, 520);
+  x.font = `800 190px ${F}`; x.fillStyle = "#c084fc";
+  x.shadowColor = "#c084fc"; x.shadowBlur = 50;
+  x.fillText($("rAge").textContent, 540, 740); x.shadowBlur = 0;
+  x.font = `700 48px ${F}`; x.fillStyle = "#fff"; x.fillText($("rBadge").textContent, 540, 900);
+  x.font = `500 36px ${F}`; x.fillStyle = "#c4b5fd"; x.fillText("შენ რამდენი გამოგივიდა?", 540, 1180);
+  return new Promise(r => c.toBlob(r, "image/png"));
+}
+
+async function share(){
+  try {
+    const blob = await makeCard();
+    const file = new File([blob], "chemi-asaki.png", {type:"image/png"});
+    if (navigator.canShare && navigator.canShare({files:[file]})) {
+      await navigator.share({files:[file]});
+    } else {
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob); a.download = "chemi-asaki.png"; a.click();
+      URL.revokeObjectURL(a.href);
+      toast("სურათი ჩამოიტვირთა");
+    }
+  } catch (e) { if (e.name !== "AbortError") toast("გაზიარება ვერ მოხერხდა"); }
+}
+
+$("startBtn").onclick = start;
+$("restart").onclick = start;
+$("share").onclick = share;
+$("copy").onclick = copyText;
+$("prev").onclick = () => { if (cur > 0) { cur--; render(); } };
+$("next").onclick = () => { cur < DATA.length-1 ? (cur++, render()) : finish(); };
+</script>
+</body>
+</html>
